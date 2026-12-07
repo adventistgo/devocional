@@ -260,7 +260,6 @@
   }
 
   function todayIndex() { var n = new Date(); return byMD[(n.getMonth() + 1) + "-" + n.getDate()]; }
-  function titleCase(s) { return s.toLowerCase().replace(/(^|\s|¿|¡|-)([a-záéíóúñ])/g, function (_, a, b) { return a + b.toUpperCase(); }); }
 
   /* ---- Calendario ---- */
   function openCal() { calMonth = DATA[idx] ? DATA[idx].mesNum : 1; calView = "days"; renderCal(); $("cal").hidden = false; }
@@ -321,7 +320,7 @@
   function render() {
     var e = DATA[idx];
     $("fecha").textContent = e.fecha;
-    $("titulo").textContent = titleCase(e.titulo);
+    $("titulo").textContent = e.titulo;
     $("versiculo").textContent = "“" + e.versiculo + "”";
     $("cita").textContent = e.cita || "";
     $("cita").style.display = e.cita ? "" : "none";
@@ -338,7 +337,7 @@
     $("prevBtn").disabled = !prev; $("nextBtn").disabled = !next;
     $("prevTtl").textContent = prev ? prev.fecha : ""; $("nextTtl").textContent = next ? next.fecha : "";
 
-    document.title = titleCase(e.titulo) + " · Bienvenido Espíritu Santo";
+    document.title = e.titulo + " · Bienvenido Espíritu Santo";
     try { if (location.hash.replace(/^#/, "") !== e.key) history.replaceState(null, "", "#" + e.key); } catch (x) {}
     store("bes-last", e.key);
     window.scrollTo({ top: 0, behavior: "smooth" });
