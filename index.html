@@ -1,0 +1,322 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Bienvenido Espíritu Santo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+  /* App de lectura: barra superior con controles, contenido en columna cómoda,
+     calendario para elegir día. Neutro limpio + un acento verde sereno. */
+  :root {
+    --bg:        #fbfbfa;
+    --surface:   #ffffff;
+    --tint:      #ebf3f0;
+    --ink:       #19211f;
+    --muted:     #6c7976;
+    --accent:    #1d7d6c;
+    --accent-ink:#115e50;
+    --line:      #e7eae9;
+    --shadow:    0 1px 3px rgba(20,30,28,.06), 0 10px 30px rgba(20,30,28,.05);
+    --read:      1.18rem;
+    --f-head: "Plus Jakarta Sans", system-ui, sans-serif;
+    --f-body: "Inter", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1413; --surface: #161d1b; --tint: #16302b; --ink: #e9eeec;
+      --muted: #94a09d; --accent: #4cb7a6; --accent-ink: #7fd3c5; --line: #253230;
+      --shadow: 0 1px 3px rgba(0,0,0,.3), 0 12px 34px rgba(0,0,0,.35); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1413; --surface: #161d1b; --tint: #16302b; --ink: #e9eeec;
+    --muted: #94a09d; --accent: #4cb7a6; --accent-ink: #7fd3c5; --line: #253230;
+    --shadow: 0 1px 3px rgba(0,0,0,.3), 0 12px 34px rgba(0,0,0,.35); color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.72; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); }
+
+  /* Barra superior */
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar-in {
+    max-width: 42rem; margin: 0 auto; display: flex; align-items: center; gap: .55rem;
+    padding-block: .7rem;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+  .today {
+    font-family: var(--f-head); font-weight: 600; font-size: .9rem; color: var(--accent);
+    background: var(--tint); border: none; border-radius: 999px; padding: .62rem 1.25rem; cursor: pointer; margin-right: auto; font-size: 1rem;
+  }
+  .today:hover { filter: brightness(.97); }
+  .today:disabled { opacity: .5; cursor: default; background: var(--line); color: var(--muted); }
+  .ico {
+    width: 2.7rem; height: 2.7rem; display: inline-grid; place-items: center; cursor: pointer;
+    background: none; border: none; color: var(--ink); border-radius: 12px; font-size: 1.35rem; line-height: 1;
+  }
+  .ico:hover { background: var(--tint); color: var(--accent); }
+  .ico svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .size { display: inline-flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
+  .size button { background: none; border: none; cursor: pointer; color: var(--ink); font-family: var(--f-head); font-weight: 700; padding: .48rem .72rem; line-height: 1; }
+  .size button:first-child { font-size: .9rem; } .size button:last-child { font-size: 1.25rem; }
+  .size button:hover { color: var(--accent); } .size button:disabled { opacity: .35; cursor: default; }
+  .ico:focus-visible, .today:focus-visible, .size button:focus-visible, .cal-day:focus-visible, audio:focus-visible, .mbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  main {
+    max-width: 42rem; margin: 0 auto;
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+    padding-block: 1.4rem 2rem;
+  }
+  .work { font-family: var(--f-head); font-weight: 700; font-size: 1.02rem; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+  .work small { display: block; font-family: var(--f-body); font-weight: 400; font-size: .78rem; color: var(--muted); letter-spacing: .02em; margin-top: .15rem; }
+
+  .daytitle { margin: 1.6rem 0 1.2rem; }
+  .eyebrow { font-family: var(--f-head); font-weight: 600; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h1.title { font-family: var(--f-head); font-weight: 700; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; margin: .45rem 0 0; }
+
+  .verse { background: var(--tint); border-radius: 16px; padding: 1.15rem 1.3rem; margin-bottom: 1.4rem; }
+  .verse p { margin: 0; font-size: 1.1rem; line-height: 1.55; font-style: italic; color: var(--ink); }
+  .verse .cite { display: inline-block; margin-top: .7rem; font-family: var(--f-head); font-weight: 600; font-size: .82rem; color: var(--accent-ink); }
+
+  .audio { display: flex; align-items: center; gap: .8rem; margin-bottom: 2rem; }
+  .audio .play { width: 2.4rem; height: 2.4rem; flex: none; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .audio .play svg { width: 1.1rem; height: 1.1rem; fill: #fff; }
+  .audio audio { height: 40px; flex: 1 1 auto; min-width: 0; }
+  .audio .soon { font-size: .86rem; color: var(--muted); font-style: italic; }
+  .audio .mini { font-family: var(--f-head); font-weight: 600; font-size: .82rem; color: var(--ink); }
+
+  .meditation { font-size: var(--read); }
+  .meditation p { margin: 0 0 1.1rem; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+
+  .prayer { margin-top: 2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.3rem 1.4rem; box-shadow: var(--shadow); }
+  .prayer .lbl { display: flex; align-items: center; gap: .5rem; font-family: var(--f-head); font-weight: 600; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 .6rem; }
+  .prayer .lbl svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .prayer p { margin: 0; font-style: italic; font-size: calc(var(--read) * .98); line-height: 1.6; }
+
+  .pager { display: flex; gap: .7rem; margin-top: 2.4rem; }
+  .mbtn { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.05rem 1.1rem; cursor: pointer; text-align: left; color: var(--ink); min-width: 0; }
+  .mbtn:hover:not(:disabled) { border-color: var(--accent); }
+  .mbtn:disabled { opacity: .35; cursor: default; }
+  .mbtn .d { font-family: var(--f-head); font-weight: 600; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .mbtn .t { font-family: var(--f-head); font-weight: 600; font-size: 1.05rem; display: block; margin-top: .15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mbtn.next { text-align: right; }
+
+  footer { max-width: 42rem; margin: 0 auto; color: var(--muted); font-size: .8rem; text-align: center;
+    padding: 2rem max(18px, env(safe-area-inset-left, 0px)) 3rem; }
+
+  /* Calendario */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(10,16,15,.45); display: flex; align-items: flex-end; justify-content: center; }
+  @media (min-width: 540px) { .overlay { align-items: center; } }
+  .sheet { background: var(--surface); width: 100%; max-width: 30rem; border-radius: 20px 20px 0 0; padding: 1.1rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom, 0px)); box-shadow: var(--shadow); }
+  @media (min-width: 540px) { .sheet { border-radius: 20px; } }
+  .sheet-top { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+  .sheet-top .mname { font-family: var(--f-head); font-weight: 700; font-size: 1.1rem; margin: 0 auto; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .45rem; }
+  .cal-day { aspect-ratio: 1; border: none; background: var(--bg); color: var(--ink); border-radius: 11px; font-family: var(--f-head); font-weight: 600; font-size: 1.05rem; cursor: pointer; display: grid; place-items: center; }
+  .cal-day:hover:not(:disabled) { background: var(--tint); }
+  .cal-day:disabled { color: var(--muted); opacity: .35; cursor: default; }
+  .cal-day.has { background: var(--tint); color: var(--accent-ink); }
+  .cal-day.sel { background: var(--accent); color: #fff; }
+  .cal-hint { margin-top: .9rem; font-size: .76rem; color: var(--muted); text-align: center; }
+
+  .sk { padding-top: 2rem; animation: pulse 1.5s ease-in-out infinite; }
+  .sk b { display: block; background: var(--line); height: 1rem; border-radius: 6px; margin-bottom: .9rem; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { .sk, html { animation: none; scroll-behavior: auto; } }
+  html { scroll-behavior: smooth; }
+</style>
+
+<div class="bar">
+  <div class="bar-in">
+    <button class="today" id="todayBtn">Hoy</button>
+    <span class="size" role="group" aria-label="Tamaño de letra">
+      <button id="sizeDown" aria-label="Reducir tamaño de letra">A</button>
+      <button id="sizeUp" aria-label="Aumentar tamaño de letra">A</button>
+    </span>
+    <button class="ico" id="themeBtn" aria-label="Cambiar modo claro u oscuro"></button>
+    <button class="ico" id="calBtn" aria-label="Elegir día">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+    </button>
+  </div>
+</div>
+
+<main>
+  <div class="sk" id="sk"><b style="width:30%"></b><b style="width:62%;height:2.3rem"></b><b style="width:100%;height:4.2rem;margin-top:1.2rem"></b><b style="width:95%"></b><b style="width:90%"></b><b style="width:97%"></b></div>
+
+  <article id="entry" hidden>
+    <div class="work">Bienvenido Espíritu Santo<small>Devocional para todo el año</small></div>
+
+    <div class="daytitle">
+      <div class="eyebrow" id="fecha"></div>
+      <h1 class="title" id="titulo"></h1>
+    </div>
+
+    <div class="verse">
+      <p id="versiculo"></p>
+      <span class="cite" id="cita"></span>
+    </div>
+
+    <div class="audio">
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      <audio id="player" controls preload="none"></audio>
+      <span class="soon" id="audioSoon" hidden>Audio de la meditación · próximamente</span>
+    </div>
+
+    <div class="meditation" id="meditacion" lang="es"></div>
+
+    <div class="prayer">
+      <div class="lbl"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.3-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.7-9.3 9-9.3 9z"/></svg>Una oración para hoy</div>
+      <p id="oracion"></p>
+    </div>
+
+    <nav class="pager">
+      <button class="mbtn" id="prevBtn"><span class="d">‹ Anterior</span><span class="t" id="prevTtl"></span></button>
+      <button class="mbtn next" id="nextBtn"><span class="d">Siguiente ›</span><span class="t" id="nextTtl"></span></button>
+    </nav>
+  </article>
+</main>
+
+<footer><span id="count"></span></footer>
+
+<div class="overlay" id="cal" hidden>
+  <div class="sheet" role="dialog" aria-label="Elegir día" aria-modal="true">
+    <div class="sheet-top">
+      <button class="ico" id="mPrev" aria-label="Mes anterior">‹</button>
+      <h2 class="mname" id="mName"></h2>
+      <button class="ico" id="mNext" aria-label="Mes siguiente">›</button>
+      <button class="ico" id="calClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <p class="cal-hint">Los días resaltados tienen devocional disponible.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DATA = [], idx = 0, byKey = {}, byMD = {}, $ = function (id) { return document.getElementById(id); };
+  var SIZES = [1.0, 1.08, 1.18, 1.3, 1.44, 1.6], si = 2;
+  var MESES = ["", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  var DIM = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var calMonth = 1;
+
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function fromHash() { var h = (location.hash || "").replace(/^#/, ""); return (h && h in byKey) ? byKey[h] : null; }
+
+  /* ---- Tema ---- */
+  function sysDark() { try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; } }
+  function effDark() { var t = load("bes-theme"); return t ? t === "dark" : sysDark(); }
+  function applyTheme() {
+    var t = load("bes-theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    var dark = effDark();
+    $("themeBtn").innerHTML = dark
+      ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg>';
+  }
+  function toggleTheme() { store("bes-theme", effDark() ? "light" : "dark"); applyTheme(); }
+
+  /* ---- Tamaño ---- */
+  function applySize() {
+    si = Math.max(0, Math.min(SIZES.length - 1, si));
+    document.documentElement.style.setProperty("--read", SIZES[si] + "rem");
+    $("sizeDown").disabled = si === 0; $("sizeUp").disabled = si === SIZES.length - 1;
+    store("bes-size", si);
+  }
+
+  function todayIndex() { var n = new Date(); return byMD[(n.getMonth() + 1) + "-" + n.getDate()]; }
+  function titleCase(s) { return s.toLowerCase().replace(/(^|\s|¿|¡|-)([a-záéíóúñ])/g, function (_, a, b) { return a + b.toUpperCase(); }); }
+
+  /* ---- Calendario ---- */
+  function openCal() { calMonth = DATA[idx] ? DATA[idx].mesNum : 1; renderCal(); $("cal").hidden = false; }
+  function closeCal() { $("cal").hidden = true; }
+  function renderCal() {
+    $("mName").textContent = MESES[calMonth];
+    var maxDay = DIM[calMonth];
+    for (var k in byMD) { var pm = +k.split("-")[0], pd = +k.split("-")[1]; if (pm === calMonth && pd > maxDay) maxDay = pd; }
+    var g = $("calGrid"), h = "", cur = DATA[idx];
+    for (var d = 1; d <= maxDay; d++) {
+      var i = byMD[calMonth + "-" + d];
+      var cls = "cal-day" + (i != null ? " has" : "") + (cur && cur.mesNum === calMonth && cur.dia === d ? " sel" : "");
+      h += '<button class="' + cls + '"' + (i == null ? " disabled" : ' data-i="' + i + '"') + '>' + d + '</button>';
+    }
+    g.innerHTML = h;
+    Array.prototype.forEach.call(g.children, function (b) {
+      if (b.dataset.i) b.onclick = function () { go(+this.dataset.i); closeCal(); };
+    });
+  }
+
+  function buildIndex() {
+    var seen = {};
+    DATA.forEach(function (e, i) {
+      var k = e.slug || ("d" + i);
+      if (seen[k]) { seen[k]++; k = k + "-" + seen[k]; } else seen[k] = 1;
+      e.key = k; byKey[k] = i;
+      var md = e.mesNum + "-" + e.dia; if (!(md in byMD)) byMD[md] = i;
+    });
+  }
+
+  function render() {
+    var e = DATA[idx];
+    $("fecha").textContent = e.fecha;
+    $("titulo").textContent = titleCase(e.titulo);
+    $("versiculo").textContent = "“" + e.versiculo + "”";
+    $("cita").textContent = e.cita || "";
+    $("cita").style.display = e.cita ? "" : "none";
+
+    var med = $("meditacion"); med.innerHTML = "";
+    (e.meditacion || []).forEach(function (p) { var el = document.createElement("p"); el.textContent = p; med.appendChild(el); });
+    $("oracion").textContent = e.oracion || "";
+
+    var player = $("player"), soon = $("audioSoon");
+    if (e.audio) { player.src = e.audio; player.hidden = false; soon.hidden = true; }
+    else { player.removeAttribute("src"); player.hidden = true; soon.hidden = false; }
+
+    var prev = DATA[idx - 1], next = DATA[idx + 1];
+    $("prevBtn").disabled = !prev; $("nextBtn").disabled = !next;
+    $("prevTtl").textContent = prev ? prev.fecha : ""; $("nextTtl").textContent = next ? next.fecha : "";
+
+    document.title = titleCase(e.titulo) + " · Bienvenido Espíritu Santo";
+    try { if (location.hash.replace(/^#/, "") !== e.key) history.replaceState(null, "", "#" + e.key); } catch (x) {}
+    store("bes-last", e.key);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function go(i) { if (i == null || i < 0 || i >= DATA.length) return; idx = i; render(); }
+
+  function wire() {
+    $("prevBtn").onclick = function () { go(idx - 1); };
+    $("nextBtn").onclick = function () { go(idx + 1); };
+    $("sizeUp").onclick = function () { si++; applySize(); };
+    $("sizeDown").onclick = function () { si--; applySize(); };
+    $("themeBtn").onclick = toggleTheme;
+    $("calBtn").onclick = openCal; $("calClose").onclick = closeCal;
+    $("cal").onclick = function (ev) { if (ev.target === this) closeCal(); };
+    $("mPrev").onclick = function () { calMonth = calMonth === 1 ? 12 : calMonth - 1; renderCal(); };
+    $("mNext").onclick = function () { calMonth = calMonth === 12 ? 1 : calMonth + 1; renderCal(); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCal(); });
+    var tb = $("todayBtn"), t = todayIndex();
+    if (t == null) { tb.disabled = true; tb.title = "El devocional de hoy aún no está cargado"; }
+    else tb.onclick = function () { go(t); };
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) {}
+    window.addEventListener("hashchange", function () { var i = fromHash(); if (i != null && i !== idx) go(i); });
+  }
+
+  var sz = load("bes-size"); if (sz !== null && !isNaN(+sz)) si = +sz;
+  applyTheme(); applySize();
+
+  fetch("devocionales.json").then(function (r) { return r.json(); }).then(function (j) {
+    DATA = (j && j.entradas) || []; buildIndex(); wire();
+    $("count").textContent = DATA.length ? ("Edición en preparación · " + DATA.length + " días disponibles") : "";
+    var start = fromHash();
+    if (start == null) { var ls = load("bes-last"); if (ls && ls in byKey) start = byKey[ls]; }
+    if (start == null) start = todayIndex();
+    if (start == null) start = 0;
+    idx = start; $("sk").hidden = true; $("entry").hidden = false; render();
+  }).catch(function () {
+    $("sk").innerHTML = '<p style="color:var(--muted)">No se pudo cargar el devocional (devocionales.json).</p>';
+  });
+})();
+</script>
