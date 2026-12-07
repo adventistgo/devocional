@@ -149,25 +149,20 @@
   .cal-day.sel { background: var(--accent); color: #fff; box-shadow: none; }
   .cal-hint { margin-top: .9rem; font-size: .76rem; color: var(--muted); text-align: center; }
 
-  /* Buscador */
+  /* Índice por mes */
   .search-sheet { max-width: 34rem; display: flex; flex-direction: column; max-height: 82vh; }
-  .search-top { display: flex; align-items: center; gap: .5rem; margin-bottom: .9rem; }
-  .search-field { flex: 1; display: flex; align-items: center; gap: .55rem; background: var(--bg);
-    border: 1.5px solid var(--line); border-radius: 12px; padding: .1rem .85rem; }
-  .search-field:focus-within { border-color: var(--accent); }
-  .search-field svg { width: 1.2rem; height: 1.2rem; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
-  .search-field input { flex: 1; min-width: 0; border: none; background: none; outline: none; color: var(--ink);
-    font-family: var(--f-body); font-size: 1.05rem; padding: .7rem 0; }
-  .search-list { overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 -.3rem; }
+  .search-list { overflow-y: auto; -webkit-overflow-scrolling: touch; margin: .2rem -.3rem 0; }
   .srow { display: flex; align-items: baseline; gap: .9rem; width: 100%; text-align: left; cursor: pointer;
-    background: none; border: none; border-radius: 12px; padding: .85rem .8rem; color: var(--ink); }
+    background: none; border: none; border-radius: 12px; padding: .9rem .8rem; color: var(--ink); }
   .srow + .srow { border-top: 1px solid var(--line); }
   .srow:hover { background: var(--tint); }
   .srow.sel { background: var(--tint); }
   .srow .when { flex: none; width: 5.3rem; font-family: var(--f-head); font-weight: 600; font-size: .78rem;
     line-height: 1.25; color: var(--accent-ink); text-transform: capitalize; }
-  .srow .when b { display: block; font-size: .95rem; color: var(--ink); }
-  .srow .stit { flex: 1; min-width: 0; font-family: var(--f-head); font-weight: 600; font-size: 1.02rem; line-height: 1.3; }
+  .srow .when b { display: block; font-size: .98rem; color: var(--ink); }
+  .srow .sbody { flex: 1; min-width: 0; }
+  .srow .stit { display: block; font-family: var(--f-head); font-weight: 600; font-size: 1.04rem; line-height: 1.3; }
+  .srow .scita { display: block; margin-top: .2rem; font-size: .82rem; color: var(--muted); font-style: italic; }
   .search-empty { text-align: center; color: var(--muted); font-size: .9rem; padding: 1.4rem .5rem; }
 
   .sk { padding-top: 2rem; animation: pulse 1.5s ease-in-out infinite; }
@@ -187,8 +182,8 @@
       <button id="sizeUp" aria-label="Aumentar tamaño de letra">A</button>
     </span>
     <button class="ico" id="themeBtn" aria-label="Cambiar modo claro u oscuro"></button>
-    <button class="ico" id="searchBtn" aria-label="Buscar meditación">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></svg>
+    <button class="ico" id="searchBtn" aria-label="Ver meditaciones por mes">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <button class="ico" id="calBtn" aria-label="Elegir día">
       <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
@@ -250,16 +245,16 @@
 </div>
 
 <div class="overlay" id="search" hidden>
-  <div class="sheet search-sheet" role="dialog" aria-label="Buscar meditación" aria-modal="true">
-    <div class="search-top">
-      <span class="search-field">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></svg>
-        <input id="searchInput" type="search" autocomplete="off" placeholder="Buscar por título o fecha…" aria-label="Buscar por título o fecha">
-      </span>
-      <button class="ico" id="searchClose" aria-label="Cerrar">✕</button>
+  <div class="sheet search-sheet" role="dialog" aria-label="Meditaciones por mes" aria-modal="true">
+    <div class="sheet-top">
+      <button class="nav-arrow" id="sPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+      <button class="mname" id="sName" aria-label="Elegir mes"><span id="sNameTxt"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+      <button class="nav-arrow" id="sNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+      <button class="ico cal-x" id="searchClose" aria-label="Cerrar">✕</button>
     </div>
+    <div class="month-grid" id="sMonthGrid" hidden></div>
     <div class="search-list" id="searchList"></div>
-    <p class="search-empty" id="searchEmpty" hidden>No se encontró ninguna meditación con ese texto.</p>
+    <p class="search-empty" id="searchEmpty" hidden>Aún no hay devocionales cargados en este mes.</p>
   </div>
 </div>
 
@@ -307,18 +302,36 @@
   function openCal() { calMonth = DATA[idx] ? DATA[idx].mesNum : 1; calView = "days"; renderCal(); $("cal").hidden = false; }
   function closeCal() { $("cal").hidden = true; }
 
-  function openSearch() { $("search").hidden = false; renderSearch($("searchInput").value); setTimeout(function () { try { $("searchInput").focus(); } catch (x) {} }, 40); }
+  var sMonth = 1, sView = "list";
+  function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function openSearch() { sMonth = DATA[idx] ? DATA[idx].mesNum : 1; sView = "list"; renderSearch(); $("search").hidden = false; }
   function closeSearch() { $("search").hidden = true; }
-  function renderSearch(q) {
-    var nq = norm(q).trim(), list = $("searchList"), h = "", n = 0;
+  function renderSearchMonths() {
+    var g = $("sMonthGrid"), h = "", has = monthsWithContent();
+    for (var m = 1; m <= 12; m++) {
+      var cls = (has[m] ? "has" : "") + (m === sMonth ? " sel" : "");
+      h += '<button class="' + cls.trim() + '" data-m="' + m + '">' + MESES[m] + '</button>';
+    }
+    g.innerHTML = h;
+    Array.prototype.forEach.call(g.children, function (b) {
+      b.onclick = function () { sMonth = +this.dataset.m; sView = "list"; renderSearch(); };
+    });
+  }
+  function renderSearch() {
+    $("sNameTxt").textContent = MESES[sMonth];
+    var months = sView === "months";
+    $("sName").classList.toggle("open", months);
+    $("sMonthGrid").hidden = !months; $("searchList").hidden = months;
+    $("sPrev").style.display = months ? "none" : ""; $("sNext").style.display = months ? "none" : "";
+    if (months) { $("searchEmpty").hidden = true; renderSearchMonths(); return; }
+    var list = $("searchList"), h = "", n = 0;
     DATA.forEach(function (e, i) {
-      var dia = diaSemana(e);
-      var hay = norm(e.titulo + " " + e.fecha + " " + dia + " " + e.mes);
-      if (nq && hay.indexOf(nq) === -1) return;
+      if (e.mesNum !== sMonth) return;
       n++;
+      var dia = diaSemana(e), cita = e.cita ? '<span class="scita">' + esc(e.cita) + '</span>' : '';
       h += '<button class="srow' + (i === idx ? ' sel' : '') + '" data-i="' + i + '">'
         + '<span class="when">' + dia + '<b>' + e.dia + ' ' + MES_AB[e.mesNum] + '</b></span>'
-        + '<span class="stit">' + e.titulo.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>'
+        + '<span class="sbody"><span class="stit">' + esc(e.titulo) + '</span>' + cita + '</span>'
         + '</button>';
     });
     list.innerHTML = h;
@@ -417,7 +430,9 @@
     $("cal").onclick = function (ev) { if (ev.target === this) closeCal(); };
     $("searchBtn").onclick = openSearch; $("searchClose").onclick = closeSearch;
     $("search").onclick = function (ev) { if (ev.target === this) closeSearch(); };
-    $("searchInput").oninput = function () { renderSearch(this.value); };
+    $("sPrev").onclick = function () { sMonth = sMonth === 1 ? 12 : sMonth - 1; renderSearch(); };
+    $("sNext").onclick = function () { sMonth = sMonth === 12 ? 1 : sMonth + 1; renderSearch(); };
+    $("sName").onclick = function () { sView = sView === "months" ? "list" : "months"; renderSearch(); };
     $("mPrev").onclick = function () { calMonth = calMonth === 1 ? 12 : calMonth - 1; renderCal(); };
     $("mNext").onclick = function () { calMonth = calMonth === 12 ? 1 : calMonth + 1; renderCal(); };
     $("mName").onclick = function () { calView = calView === "months" ? "days" : "months"; renderCal(); };
