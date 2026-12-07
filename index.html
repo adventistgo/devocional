@@ -42,11 +42,24 @@
   [hidden] { display: none !important; }
   img { max-width: 100%; }
   button { font-family: inherit; color: inherit; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.72; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.72; -webkit-font-smoothing: antialiased;
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); }
 
   /* Barra superior */
-  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { flex: none; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+
+  /* Escenario del carrusel de días */
+  #stage { flex: 1 1 auto; min-height: 0; position: relative; }
+  .daypager { height: 100%; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .daypager::-webkit-scrollbar { display: none; }
+  .daypage { flex: 0 0 100%; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    scroll-snap-align: start; scroll-snap-stop: always; scrollbar-width: none; }
+  .daypage::-webkit-scrollbar { display: none; }
+  .daywrap { max-width: 42rem; margin: 0 auto;
+    padding: 1.2rem max(18px, env(safe-area-inset-left, 0px)) calc(2.5rem + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-right, 0px)); }
+  .daymeta { margin-top: 2.2rem; text-align: center; color: var(--muted); font-size: .8rem; }
   .bar-in {
     max-width: 42rem; margin: 0 auto; display: flex; align-items: center; gap: .55rem;
     padding-block: .7rem;
@@ -71,12 +84,6 @@
   .size button:hover { color: var(--accent); } .size button:disabled { opacity: .35; cursor: default; }
   .ico:focus-visible, .today:focus-visible, .size button:focus-visible, .cal-day:focus-visible, audio:focus-visible, .mbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  main {
-    max-width: 42rem; margin: 0 auto;
-    padding-left: max(18px, env(safe-area-inset-left, 0px));
-    padding-right: max(18px, env(safe-area-inset-right, 0px));
-    padding-block: 1.4rem 2rem;
-  }
   .work { display: block; width: fit-content; max-width: 100%; margin: 0 auto; text-align: center;
     font-family: var(--f-head); font-weight: 600; font-size: .82rem; letter-spacing: .05em;
     color: var(--accent-ink); background: var(--tint); border-radius: 999px; padding: .4rem 1rem; text-wrap: balance; }
@@ -118,8 +125,6 @@
   .mbtn .t { font-family: var(--f-head); font-weight: 600; font-size: 1.05rem; display: block; margin-top: .15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mbtn.next { text-align: right; }
 
-  footer { max-width: 42rem; margin: 0 auto; color: var(--muted); font-size: .8rem; text-align: center;
-    padding: 2rem max(18px, env(safe-area-inset-left, 0px)) 3rem; }
 
   /* Calendario */
   .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(10,16,15,.45); display: flex; align-items: flex-end; justify-content: center; overscroll-behavior: contain; }
@@ -147,7 +152,12 @@
 
   /* Índice por mes */
   .search-sheet { max-width: 34rem; display: flex; flex-direction: column; }
-  .search-list { height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: .2rem -.3rem 0; }
+  .month-pager { height: 60vh; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: .2rem -.3rem 0; }
+  .month-pager::-webkit-scrollbar { display: none; }
+  .monthpage { flex: 0 0 100%; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    scroll-snap-align: start; scroll-snap-stop: always; scrollbar-width: none; }
+  .monthpage::-webkit-scrollbar { display: none; }
   .srow { display: flex; align-items: baseline; gap: .9rem; width: 100%; text-align: left; cursor: pointer;
     background: none; border: none; border-radius: 12px; padding: .9rem .8rem; color: var(--ink); }
   .srow + .srow { border-top: 1px solid var(--line); }
@@ -161,11 +171,24 @@
   .srow .scita { display: block; margin-top: .2rem; font-size: .82rem; color: var(--muted); font-style: italic; }
   .search-empty { text-align: center; color: var(--muted); font-size: .9rem; padding: 1.4rem .5rem; }
 
-  .sk { padding-top: 2rem; animation: pulse 1.5s ease-in-out infinite; }
+  .sk { max-width: 42rem; margin: 0 auto; padding: 2rem max(18px, env(safe-area-inset-left, 0px)); animation: pulse 1.5s ease-in-out infinite; }
   .sk b { display: block; background: var(--line); height: 1rem; border-radius: 6px; margin-bottom: .9rem; }
   @keyframes pulse { 50% { opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { .sk, html { animation: none; scroll-behavior: auto; } }
   html { scroll-behavior: smooth; }
+  button, a, .srow, .cal-day { -webkit-tap-highlight-color: transparent; }
+  /* En pantallas táctiles no dejamos "pegado" el color del :hover tras tocar */
+  @media (hover: none) {
+    .today:hover { filter: none; }
+    .ico:hover { background: none; color: var(--ink); }
+    .size button:hover { color: var(--ink); }
+    .daynav-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--line); }
+    .mbtn:hover:not(:disabled) { border-color: var(--line); }
+    .nav-arrow:hover { background: var(--bg); border-color: var(--line); }
+    .mname:hover { background: var(--bg); border-color: var(--line); }
+    .month-grid button:hover { background: var(--bg); border-color: var(--line); }
+    .srow:hover { background: none; }
+  }
 </style>
 
 </head>
@@ -184,47 +207,10 @@
   </div>
 </div>
 
-<main>
+<div id="stage">
   <div class="sk" id="sk"><b style="width:30%"></b><b style="width:62%;height:2.3rem"></b><b style="width:100%;height:4.2rem;margin-top:1.2rem"></b><b style="width:95%"></b><b style="width:90%"></b><b style="width:97%"></b></div>
-
-  <article id="entry" hidden>
-    <div class="work">Bienvenido Espíritu Santo</div>
-
-    <div class="daytitle">
-      <div class="daynav">
-        <button class="daynav-btn" id="prevTop" aria-label="Día anterior"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-        <div class="eyebrow" id="fecha"></div>
-        <button class="daynav-btn" id="nextTop" aria-label="Día siguiente"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
-      </div>
-      <h1 class="title" id="titulo"></h1>
-    </div>
-
-    <div class="verse">
-      <p id="versiculo"></p>
-      <span class="cite" id="cita"></span>
-    </div>
-
-    <div class="audio">
-      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-      <audio id="player" controls preload="none"></audio>
-      <span class="soon" id="audioSoon" hidden>Audio de la meditación · próximamente</span>
-    </div>
-
-    <div class="meditation" id="meditacion" lang="es"></div>
-
-    <div class="prayer">
-      <div class="lbl"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.3-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.7-9.3 9-9.3 9z"/></svg>Una oración para hoy</div>
-      <p id="oracion"></p>
-    </div>
-
-    <nav class="pager">
-      <button class="mbtn" id="prevBtn"><span class="d">‹ Anterior</span><span class="t" id="prevTtl"></span></button>
-      <button class="mbtn next" id="nextBtn"><span class="d">Siguiente ›</span><span class="t" id="nextTtl"></span></button>
-    </nav>
-  </article>
-</main>
-
-<footer><span id="count"></span></footer>
+  <div class="daypager" id="daypager" hidden></div>
+</div>
 
 <div class="overlay" id="search" hidden>
   <div class="sheet search-sheet" id="searchSheet" role="dialog" aria-label="Meditaciones por mes" aria-modal="true">
@@ -235,24 +221,17 @@
       <button class="ico cal-x" id="searchClose" aria-label="Cerrar">✕</button>
     </div>
     <div class="month-grid" id="sMonthGrid" hidden></div>
-    <div class="search-list" id="searchList"></div>
+    <div class="month-pager" id="monthPager"></div>
   </div>
 </div>
 
 <script>
 (function () {
   var DATA = [], idx = 0, byKey = {}, byMD = {}, $ = function (id) { return document.getElementById(id); };
-  function onSwipe(el, cb) {
-    if (!el) return;
-    var x0 = null, y0 = null;
-    el.addEventListener("touchstart", function (e) { var t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
-    el.addEventListener("touchend", function (e) {
-      if (x0 === null) return;
-      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-      x0 = y0 = null;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx < 0 ? 1 : -1);
-    }, { passive: true });
-  }
+  var SVG_PREV = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+  var SVG_NEXT = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+  var SVG_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var SVG_PRAY = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.3-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.7-9.3 9-9.3 9z"/></svg>';
   var SIZES = [1.0, 1.08, 1.18, 1.3, 1.44, 1.6], si = 2;
   var MESES = ["", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
@@ -284,27 +263,14 @@
 
   function todayIndex() { var n = new Date(); return byMD[(n.getMonth() + 1) + "-" + n.getDate()]; }
 
-  /* ---- Calendario ---- */
-  var sMonth = 1, sView = "list";
+  /* ---- Índice por mes (carrusel horizontal) ---- */
+  var sMonth = 1, sView = "list", ignoreMScroll = false, mScrollT = null;
   function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-  var scrollLock = 0;
-  function lockBody() {
-    try {
-      scrollLock = window.scrollY || window.pageYOffset || 0;
-      var b = document.body;
-      b.style.position = "fixed"; b.style.top = (-scrollLock) + "px";
-      b.style.left = "0"; b.style.right = "0"; b.style.width = "100%"; b.style.overflow = "hidden";
-    } catch (e) {}
-  }
-  function unlockBody() {
-    try {
-      var b = document.body;
-      b.style.position = ""; b.style.top = ""; b.style.left = ""; b.style.right = ""; b.style.width = ""; b.style.overflow = "";
-      window.scrollTo(0, scrollLock);
-    } catch (e) {}
-  }
-  function openSearch() { sMonth = DATA[idx] ? DATA[idx].mesNum : 1; sView = "list"; renderSearch(); $("search").hidden = false; lockBody(); }
-  function closeSearch() { if ($("search").hidden) return; $("search").hidden = true; unlockBody(); }
+  function monthsWithContent() { var s = {}; for (var k in byMD) s[+k.split("-")[0]] = true; return s; }
+  function prevM(m) { return m === 1 ? 12 : m - 1; }
+  function nextM(m) { return m === 12 ? 1 : m + 1; }
+  function openSearch() { sMonth = DATA[idx] ? DATA[idx].mesNum : 1; sView = "list"; $("search").hidden = false; renderSearch(); }
+  function closeSearch() { if ($("search").hidden) return; $("search").hidden = true; }
   function renderSearchMonths() {
     var g = $("sMonthGrid"), h = "", has = monthsWithContent();
     for (var m = 1; m <= 12; m++) {
@@ -316,31 +282,48 @@
       b.onclick = function () { sMonth = +this.dataset.m; sView = "list"; renderSearch(); };
     });
   }
+  function monthHTML(m) {
+    var rows = "", n = 0;
+    DATA.forEach(function (e, i) {
+      if (e.mesNum !== m) return;
+      n++;
+      var cita = e.cita ? '<span class="scita">' + esc(e.cita) + '</span>' : '';
+      rows += '<button class="srow' + (i === idx ? ' sel' : '') + '" data-i="' + i + '">'
+        + '<span class="when">' + e.dia + '</span>'
+        + '<span class="sbody"><span class="stit">' + esc(e.titulo) + '</span>' + cita + '</span></button>';
+    });
+    if (n === 0) rows = '<div class="search-blank">Aún no hay devocionales cargados en ' + MESES[m] + '.</div>';
+    return '<div class="monthpage" data-m="' + m + '">' + rows + '</div>';
+  }
+  function fillMonthPager() {
+    var mp = $("monthPager");
+    ignoreMScroll = true;
+    mp.innerHTML = monthHTML(prevM(sMonth)) + monthHTML(sMonth) + monthHTML(nextM(sMonth));
+    mp.style.scrollSnapType = "none"; mp.scrollLeft = mp.clientWidth; mp.style.scrollSnapType = "";
+    setTimeout(function () { ignoreMScroll = false; }, 60);
+  }
   function renderSearch() {
     $("sNameTxt").textContent = MESES[sMonth];
     var months = sView === "months";
     $("sName").classList.toggle("open", months);
-    $("sMonthGrid").hidden = !months; $("searchList").hidden = months;
+    $("sMonthGrid").hidden = !months; $("monthPager").hidden = months;
     $("sPrev").style.display = months ? "none" : ""; $("sNext").style.display = months ? "none" : "";
     if (months) { renderSearchMonths(); return; }
-    var list = $("searchList"), h = "", n = 0;
-    DATA.forEach(function (e, i) {
-      if (e.mesNum !== sMonth) return;
-      n++;
-      var cita = e.cita ? '<span class="scita">' + esc(e.cita) + '</span>' : '';
-      h += '<button class="srow' + (i === idx ? ' sel' : '') + '" data-i="' + i + '">'
-        + '<span class="when">' + e.dia + '</span>'
-        + '<span class="sbody"><span class="stit">' + esc(e.titulo) + '</span>' + cita + '</span>'
-        + '</button>';
-    });
-    if (n === 0) h = '<div class="search-blank">Aún no hay devocionales cargados en ' + MESES[sMonth] + '.</div>';
-    list.innerHTML = h;
-    list.scrollTop = 0;
-    Array.prototype.forEach.call(list.children, function (b) {
-      if (b.dataset.i) b.onclick = function () { var i = +this.dataset.i; closeSearch(); go(i); };
-    });
+    fillMonthPager();
   }
-  function monthsWithContent() { var s = {}; for (var k in byMD) s[+k.split("-")[0]] = true; return s; }
+  function onMonthScroll() {
+    if (ignoreMScroll) return;
+    if (mScrollT) clearTimeout(mScrollT);
+    mScrollT = setTimeout(function () {
+      var mp = $("monthPager"), w = mp.clientWidth; if (!w) return;
+      var p = Math.round(mp.scrollLeft / w);
+      if (p === 1) return;
+      sMonth = p > 1 ? nextM(sMonth) : prevM(sMonth);
+      $("sNameTxt").textContent = MESES[sMonth];
+      fillMonthPager();
+    }, 110);
+  }
+  function slideMonth(dir) { var mp = $("monthPager"); mp.scrollTo({ left: mp.clientWidth * (1 + dir), behavior: "smooth" }); }
 
   function buildIndex() {
     var seen = {};
@@ -352,72 +335,103 @@
     });
   }
 
-  function render() {
-    var e = DATA[idx];
-    $("fecha").textContent = e.fecha;
-    $("titulo").textContent = e.titulo;
-    $("versiculo").textContent = "“" + e.versiculo + "”";
-    $("cita").textContent = e.cita || "";
-    $("cita").style.display = e.cita ? "" : "none";
-
-    var med = $("meditacion"); med.innerHTML = "";
-    (e.meditacion || []).forEach(function (p) { var el = document.createElement("p"); el.textContent = p; med.appendChild(el); });
-    $("oracion").textContent = e.oracion || "";
-
-    var player = $("player"), soon = $("audioSoon");
-    if (e.audio) { player.src = e.audio; player.hidden = false; soon.hidden = true; }
-    else { player.removeAttribute("src"); player.hidden = true; soon.hidden = false; }
-
-    var prev = DATA[idx - 1], next = DATA[idx + 1];
-    $("prevBtn").disabled = !prev; $("nextBtn").disabled = !next;
-    $("prevTop").disabled = !prev; $("nextTop").disabled = !next;
-    $("prevTtl").textContent = prev ? prev.fecha : ""; $("nextTtl").textContent = next ? next.fecha : "";
-
+  /* ---- Carrusel de días ---- */
+  var COUNT = "", ignoreScroll = false, scrollT = null;
+  function dayHTML(i) {
+    if (i < 0 || i >= DATA.length) return '<section class="daypage edge" aria-hidden="true"></section>';
+    var e = DATA[i], hasPrev = i > 0, hasNext = i < DATA.length - 1;
+    var med = (e.meditacion || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("");
+    var audio = e.audio
+      ? '<audio controls preload="none" src="' + esc(e.audio) + '"></audio>'
+      : '<span class="soon">Audio de la meditación · próximamente</span>';
+    var cita = e.cita ? '<span class="cite">' + esc(e.cita) + '</span>' : '';
+    return '<section class="daypage" data-i="' + i + '"><div class="daywrap">'
+      + '<div class="work">Bienvenido Espíritu Santo</div>'
+      + '<div class="daytitle"><div class="daynav">'
+        + '<button class="daynav-btn nav-prev"' + (hasPrev ? '' : ' disabled') + ' aria-label="Día anterior">' + SVG_PREV + '</button>'
+        + '<div class="eyebrow">' + esc(e.fecha) + '</div>'
+        + '<button class="daynav-btn nav-next"' + (hasNext ? '' : ' disabled') + ' aria-label="Día siguiente">' + SVG_NEXT + '</button>'
+      + '</div><h1 class="title">' + esc(e.titulo) + '</h1></div>'
+      + '<div class="verse"><p>“' + esc(e.versiculo) + '”</p>' + cita + '</div>'
+      + '<div class="audio"><span class="play" aria-hidden="true">' + SVG_PLAY + '</span>' + audio + '</div>'
+      + '<div class="meditation" lang="es">' + med + '</div>'
+      + '<div class="prayer"><div class="lbl">' + SVG_PRAY + 'Una oración para hoy</div><p>' + esc(e.oracion || "") + '</p></div>'
+      + '<nav class="pager">'
+        + '<button class="mbtn nav-prev"' + (hasPrev ? '' : ' disabled') + '><span class="d">‹ Anterior</span><span class="t">' + (hasPrev ? esc(DATA[i - 1].fecha) : "") + '</span></button>'
+        + '<button class="mbtn next nav-next"' + (hasNext ? '' : ' disabled') + '><span class="d">Siguiente ›</span><span class="t">' + (hasNext ? esc(DATA[i + 1].fecha) : "") + '</span></button>'
+      + '</nav>'
+      + '<div class="daymeta">' + COUNT + '</div>'
+      + '</div></section>';
+  }
+  function sideEffects() {
+    var e = DATA[idx]; if (!e) return;
     document.title = e.titulo + " · Bienvenido Espíritu Santo";
     try { if (location.hash.replace(/^#/, "") !== e.key) history.replaceState(null, "", "#" + e.key); } catch (x) {}
     store("bes-last", e.key);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function go(i) { if (i == null || i < 0 || i >= DATA.length) return; idx = i; render(); }
+  function fillPager() {
+    var p = $("daypager");
+    ignoreScroll = true;
+    p.innerHTML = dayHTML(idx - 1) + dayHTML(idx) + dayHTML(idx + 1);
+    p.style.scrollSnapType = "none"; p.scrollLeft = p.clientWidth; p.style.scrollSnapType = "";
+    setTimeout(function () { ignoreScroll = false; }, 60);
+  }
+  function commit(ni) { idx = ni; sideEffects(); fillPager(); }
+  function onPagerScroll() {
+    if (ignoreScroll) return;
+    if (scrollT) clearTimeout(scrollT);
+    scrollT = setTimeout(function () {
+      var p = $("daypager"), w = p.clientWidth; if (!w) return;
+      var pos = Math.round(p.scrollLeft / w);
+      if (pos === 1) return;
+      var ni = idx + (pos - 1);
+      if (ni < 0 || ni >= DATA.length) { ignoreScroll = true; p.scrollTo({ left: w, behavior: "smooth" }); setTimeout(function () { ignoreScroll = false; }, 320); return; }
+      commit(ni);
+    }, 110);
+  }
+  function slide(dir) {
+    var ni = idx + dir; if (ni < 0 || ni >= DATA.length) return;
+    var p = $("daypager"); p.scrollTo({ left: p.clientWidth * (1 + dir), behavior: "smooth" });
+  }
+  function go(i) { if (i == null || i < 0 || i >= DATA.length) return; idx = i; sideEffects(); fillPager(); }
 
   function wire() {
-    $("prevBtn").onclick = function () { go(idx - 1); };
-    $("nextBtn").onclick = function () { go(idx + 1); };
-    $("prevTop").onclick = function () { go(idx - 1); };
-    $("nextTop").onclick = function () { go(idx + 1); };
     $("sizeUp").onclick = function () { si++; applySize(); };
     $("sizeDown").onclick = function () { si--; applySize(); };
     $("themeBtn").onclick = toggleTheme;
     $("searchBtn").onclick = openSearch; $("searchClose").onclick = closeSearch;
     $("search").onclick = function (ev) { if (ev.target === this) closeSearch(); };
-    $("sPrev").onclick = function () { sMonth = sMonth === 1 ? 12 : sMonth - 1; renderSearch(); };
-    $("sNext").onclick = function () { sMonth = sMonth === 12 ? 1 : sMonth + 1; renderSearch(); };
+    $("sPrev").onclick = function () { if (sView === "months") { sMonth = prevM(sMonth); renderSearch(); } else slideMonth(-1); };
+    $("sNext").onclick = function () { if (sView === "months") { sMonth = nextM(sMonth); renderSearch(); } else slideMonth(1); };
     $("sName").onclick = function () { sView = sView === "months" ? "list" : "months"; renderSearch(); };
-    onSwipe($("entry"), function (dir) { if ($("search").hidden) go(idx + dir); });
-    onSwipe($("searchSheet"), function (dir) {
-      if (sView === "months") return;
-      sMonth = dir > 0 ? (sMonth === 12 ? 1 : sMonth + 1) : (sMonth === 1 ? 12 : sMonth - 1);
-      renderSearch();
-    });
+    var mp = $("monthPager");
+    mp.addEventListener("scroll", onMonthScroll, { passive: true });
+    mp.addEventListener("click", function (ev) { var b = ev.target.closest(".srow"); if (b && b.dataset.i) { var i = +b.dataset.i; closeSearch(); go(i); } });
+    var dp = $("daypager");
+    dp.addEventListener("scroll", onPagerScroll, { passive: true });
+    dp.addEventListener("click", function (ev) { var b = ev.target.closest(".nav-prev, .nav-next"); if (!b || b.disabled) return; slide(b.classList.contains("nav-next") ? 1 : -1); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSearch(); });
     var tb = $("todayBtn"), t = todayIndex();
     if (t == null) { tb.disabled = true; tb.title = "El devocional de hoy aún no está cargado"; }
     else tb.onclick = function () { go(t); };
     try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) {}
     window.addEventListener("hashchange", function () { var i = fromHash(); if (i != null && i !== idx) go(i); });
+    var rt = null;
+    window.addEventListener("resize", function () { if (rt) clearTimeout(rt); rt = setTimeout(function () { fillPager(); if (!$("search").hidden && sView !== "months") fillMonthPager(); }, 150); });
   }
 
   var sz = load("bes-size"); if (sz !== null && !isNaN(+sz)) si = +sz;
   applyTheme(); applySize();
 
   fetch("devocionales.json").then(function (r) { return r.json(); }).then(function (j) {
-    DATA = (j && j.entradas) || []; buildIndex(); wire();
-    $("count").textContent = DATA.length ? ("Edición en preparación · " + DATA.length + " días disponibles") : "";
+    DATA = (j && j.entradas) || []; buildIndex();
+    COUNT = DATA.length ? ("Edición en preparación · " + DATA.length + " días disponibles") : "";
+    wire();
     var start = fromHash();
     if (start == null) { var ls = load("bes-last"); if (ls && ls in byKey) start = byKey[ls]; }
     if (start == null) start = todayIndex();
     if (start == null) start = 0;
-    idx = start; $("sk").hidden = true; $("entry").hidden = false; render();
+    idx = start; $("sk").hidden = true; $("daypager").hidden = false; fillPager(); sideEffects();
   }).catch(function () {
     $("sk").innerHTML = '<p style="color:var(--muted)">No se pudo cargar el devocional (devocionales.json).</p>';
   });
