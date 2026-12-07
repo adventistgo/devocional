@@ -42,8 +42,18 @@
   [hidden] { display: none !important; }
   img { max-width: 100%; }
   button { font-family: inherit; color: inherit; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.72; -webkit-font-smoothing: antialiased;
-    height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.72;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility; font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    transition: background-color .35s ease, color .35s ease; }
+  .work, .verse, .prayer, .bar, .sheet, .daynav-btn, .nav-arrow, .mname { transition: background-color .35s ease, border-color .35s ease, color .35s ease; }
+  /* Micro-interacciones: transiciones y leve pulsación al tocar */
+  .today, .ico, .size button, .daynav-btn, .nav-arrow, .mname, .mbtn, .srow, .month-grid button, .verse .cite {
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .1s ease; }
+  .today:active, .ico:active, .size button:active:not(:disabled), .mname:active,
+  .daynav-btn:active:not(:disabled), .nav-arrow:active, .mbtn:active:not(:disabled), .month-grid button:active { transform: scale(.93); }
+  .srow:active { transform: scale(.99); }
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); }
 
   /* Barra superior */
@@ -174,7 +184,10 @@
   .sk { max-width: 42rem; margin: 0 auto; padding: 2rem max(18px, env(safe-area-inset-left, 0px)); animation: pulse 1.5s ease-in-out infinite; }
   .sk b { display: block; background: var(--line); height: 1rem; border-radius: 6px; margin-bottom: .9rem; }
   @keyframes pulse { 50% { opacity: .5; } }
-  @media (prefers-reduced-motion: reduce) { .sk, html { animation: none; scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sk, html { animation: none; scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
   html { scroll-behavior: smooth; }
   button, a, .srow, .cal-day { -webkit-tap-highlight-color: transparent; }
   /* En pantallas táctiles no dejamos "pegado" el color del :hover tras tocar */
@@ -218,7 +231,7 @@
       <button class="nav-arrow" id="sPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
       <button class="mname" id="sName" aria-label="Elegir mes"><span id="sNameTxt"></span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
       <button class="nav-arrow" id="sNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
-      <button class="ico cal-x" id="searchClose" aria-label="Cerrar">✕</button>
+      <button class="ico cal-x" id="searchClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="month-grid" id="sMonthGrid" hidden></div>
     <div class="month-pager" id="monthPager"></div>
