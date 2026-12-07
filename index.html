@@ -1,4 +1,8 @@
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bienvenido Espíritu Santo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +38,11 @@
   }
 
   * { box-sizing: border-box; }
-  body { background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.72; -webkit-font-smoothing: antialiased; }
+  html { -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  img { max-width: 100%; }
+  button { font-family: inherit; color: inherit; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.72; -webkit-font-smoothing: antialiased; }
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); }
 
   /* Barra superior */
@@ -128,6 +136,8 @@
   html { scroll-behavior: smooth; }
 </style>
 
+</head>
+<body>
 <div class="bar">
   <div class="bar-in">
     <button class="today" id="todayBtn">Hoy</button>
@@ -320,3 +330,5 @@
   });
 })();
 </script>
+</body>
+</html>
