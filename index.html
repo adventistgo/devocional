@@ -324,15 +324,17 @@
     if (months) { renderSearchMonths(); return; }
     fillMonthPager();
   }
+  function monthAt(p) { return p === 0 ? prevM(sMonth) : (p === 2 ? nextM(sMonth) : sMonth); }
   function onMonthScroll() {
     if (ignoreMScroll) return;
+    var mp = $("monthPager"), w = mp.clientWidth; if (!w) return;
+    var p = Math.round(mp.scrollLeft / w);
+    $("sNameTxt").textContent = MESES[monthAt(p)]; // actualización en vivo del nombre del mes
     if (mScrollT) clearTimeout(mScrollT);
     mScrollT = setTimeout(function () {
-      var mp = $("monthPager"), w = mp.clientWidth; if (!w) return;
-      var p = Math.round(mp.scrollLeft / w);
-      if (p === 1) return;
-      sMonth = p > 1 ? nextM(sMonth) : prevM(sMonth);
-      $("sNameTxt").textContent = MESES[sMonth];
+      var pp = Math.round(mp.scrollLeft / w);
+      if (pp === 1) return;
+      sMonth = monthAt(pp);
       fillMonthPager();
     }, 110);
   }
