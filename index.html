@@ -127,6 +127,13 @@
   .prayer .lbl svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .prayer p { margin: 0; font-style: italic; font-size: calc(var(--read) * .98); line-height: 1.6; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 
+  .share { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+  .sbtn { flex: 1 1 11rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: var(--f-head); font-weight: 600; font-size: .9rem; cursor: pointer; }
+  .sbtn svg { width: 1.15rem; height: 1.15rem; flex: none; }
+  .sbtn.wa { background: #25D366; border-color: #25D366; color: #fff; }
+  .sbtn.wa svg { fill: #fff; }
+  .sbtn.copy svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .sbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pager { display: flex; gap: .7rem; margin-top: 2.4rem; }
   .mbtn { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.05rem 1.1rem; cursor: pointer; text-align: left; color: var(--ink); min-width: 0; }
   .mbtn:hover:not(:disabled) { border-color: var(--accent); }
@@ -243,6 +250,24 @@
   var DATA = [], idx = 0, byKey = {}, byMD = {}, $ = function (id) { return document.getElementById(id); };
   var SVG_PREV = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>';
   var SVG_NEXT = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+  /* Dirección pública que va al final del texto compartido (provisional) */
+  var SITE_URL = "https://bienvenidoespiritusanto.com/";
+  var SVG_WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+  var SVG_COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  function shareText(e) {
+    return "*Bienvenido, Espíritu Santo*\n📅 " + e.dia + " de " + (e.mes || "").toLowerCase() + "\n\n"
+      + "*" + e.titulo + "*\n\n"
+      + "_“" + e.versiculo + "”_\n" + (e.cita || "") + "\n\n"
+      + (e.meditacion || []).join("\n\n") + "\n\n"
+      + "🙏 *Una oración para hoy:*\n_" + (e.oracion || "") + "_\n\n"
+      + "📖 Lee y escucha la meditación de cada día:\n" + SITE_URL + "#" + e.key;
+  }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } finally { document.body.removeChild(ta); }
+    return Promise.resolve();
+  }
   var SVG_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   var SVG_PRAY = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.3-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.7-9.3 9-9.3 9z"/></svg>';
   var SIZES = [1.0, 1.08, 1.18, 1.3, 1.44, 1.6], si = 2;
@@ -371,6 +396,8 @@
       + '<div class="audio"><span class="play" aria-hidden="true">' + SVG_PLAY + '</span>' + audio + '</div>'
       + '<div class="meditation" lang="es">' + med + '</div>'
       + '<div class="prayer"><div class="lbl">' + SVG_PRAY + 'Una oración para hoy</div><p>' + esc(e.oracion || "") + '</p></div>'
+      + '<div class="share"><button class="sbtn wa" data-i="' + i + '">' + SVG_WA + 'Compartir por WhatsApp</button>'
+        + '<button class="sbtn copy" data-i="' + i + '">' + SVG_COPY + '<span>Copiar texto</span></button></div>'
       + '<nav class="pager">'
         + '<button class="mbtn nav-prev"' + (hasPrev ? '' : ' disabled') + '><span class="d">‹ Anterior</span><span class="t">' + (hasPrev ? esc(DATA[i - 1].fecha) : "") + '</span></button>'
         + '<button class="mbtn next nav-next"' + (hasNext ? '' : ' disabled') + '><span class="d">Siguiente ›</span><span class="t">' + (hasNext ? esc(DATA[i + 1].fecha) : "") + '</span></button>'
@@ -424,6 +451,13 @@
     mp.addEventListener("click", function (ev) { var b = ev.target.closest(".srow"); if (b && b.dataset.i) { var i = +b.dataset.i; closeSearch(); go(i); } });
     var dp = $("daypager");
     dp.addEventListener("scroll", onPagerScroll, { passive: true });
+    dp.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".sbtn"); if (!b) return;
+      var e = DATA[+b.dataset.i]; if (!e) return; var t = shareText(e);
+      if (b.classList.contains("wa")) { window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); return; }
+      var lbl = b.querySelector("span");
+      copyText(t).then(function () { lbl.textContent = "¡Copiado!"; setTimeout(function () { lbl.textContent = "Copiar texto"; }, 1800); });
+    });
     dp.addEventListener("click", function (ev) { var b = ev.target.closest(".nav-prev, .nav-next"); if (!b || b.disabled) return; slide(b.classList.contains("nav-next") ? 1 : -1); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSearch(); });
     var tb = $("todayBtn"), t = todayIndex();
@@ -440,7 +474,7 @@
 
   fetch("devocionales.json").then(function (r) { return r.json(); }).then(function (j) {
     DATA = (j && j.entradas) || []; buildIndex();
-    COUNT = DATA.length ? ("Edición en preparación · " + DATA.length + " días disponibles") : "";
+    COUNT = DATA.length >= 365 ? "" : DATA.length ? ("Edición en preparación · " + DATA.length + " días disponibles") : "";
     wire();
     var start = fromHash();
     if (start == null) { var ls = load("bes-last"); if (ls && ls in byKey) start = byKey[ls]; }
