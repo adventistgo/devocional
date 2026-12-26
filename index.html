@@ -160,6 +160,26 @@
   .mname svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
   .mname.open svg { transform: rotate(180deg); }
   .cal-x { flex: none; }
+  .calbtn { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; font-family: var(--f-head); font-weight: 600; font-size: .95rem;
+    color: #fff; background: var(--accent); border: none; border-radius: 999px; padding: .58rem 1rem; }
+  .calbtn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .calbtn:hover { filter: brightness(1.06); }
+  @media (max-width: 400px) { .calbtn .lbl-long { display: none; } }
+  .eyebrow-btn { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; background: none; border: 1.5px solid transparent;
+    border-radius: 999px; padding: .3rem .7rem; }
+  .eyebrow-btn:hover { border-color: var(--line); background: var(--tint); }
+  .eyebrow-btn svg { width: .8rem; height: .8rem; fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .month-chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: .35rem; margin-bottom: .9rem; }
+  .month-chips[hidden] { display: none; }
+  .month-chips button { cursor: pointer; font-family: var(--f-head); font-weight: 600; font-size: .85rem; color: var(--ink);
+    background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: .5rem 0; }
+  .month-chips button:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .month-chips button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .allbtn { display: flex; width: 100%; align-items: center; justify-content: center; gap: .55rem; margin: 1.4rem 0 0; cursor: pointer;
+    font-family: var(--f-head); font-weight: 600; font-size: 1rem; color: var(--accent-ink); background: var(--tint);
+    border: 1.5px solid var(--accent); border-radius: 14px; padding: 1rem; }
+  .allbtn svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .allbtn:hover { filter: brightness(.98); }
   .month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
   .month-grid button { padding: 1rem .4rem; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
     border-radius: 12px; font-family: var(--f-head); font-weight: 600; font-size: .98rem; cursor: pointer; }
@@ -221,8 +241,9 @@
       <button id="sizeUp" aria-label="Aumentar tamaño de letra">A</button>
     </span>
     <button class="ico" id="themeBtn" aria-label="Cambiar modo claro u oscuro"></button>
-    <button class="ico" id="searchBtn" aria-label="Elegir día">
+    <button class="calbtn" id="searchBtn" aria-label="Ver todas las meditaciones del año">
       <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+      <span>Calendario</span>
     </button>
   </div>
 </div>
@@ -240,6 +261,7 @@
       <button class="nav-arrow" id="sNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
       <button class="ico cal-x" id="searchClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <div class="month-chips" id="sChips" role="tablist" aria-label="Meses"></div>
     <div class="month-grid" id="sMonthGrid" hidden></div>
     <div class="month-pager" id="monthPager"></div>
   </div>
@@ -253,6 +275,7 @@
   /* Dirección pública que va al final del texto compartido (provisional) */
   var SITE_URL = "https://bienvenidoespiritusanto.com/";
   var SVG_WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+  var SVG_CAL = '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>';
   var SVG_COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
   function shareText(e) {
     return "*Bienvenido, Espíritu Santo*\n📅 " + e.dia + " de " + (e.mes || "").toLowerCase() + "\n\n"
@@ -307,7 +330,7 @@
   function monthsWithContent() { var s = {}; for (var k in byMD) s[+k.split("-")[0]] = true; return s; }
   function prevM(m) { return m === 1 ? 12 : m - 1; }
   function nextM(m) { return m === 12 ? 1 : m + 1; }
-  function openSearch() { sMonth = DATA[idx] ? DATA[idx].mesNum : 1; sView = "list"; $("search").hidden = false; renderSearch(); }
+  function openSearch(view) { sMonth = DATA[idx] ? DATA[idx].mesNum : 1; sView = view === "months" ? "months" : "list"; $("search").hidden = false; renderSearch(); }
   function closeSearch() { if ($("search").hidden) return; $("search").hidden = true; }
   function renderSearchMonths() {
     var g = $("sMonthGrid"), h = "", has = monthsWithContent();
@@ -340,11 +363,17 @@
     mp.style.scrollSnapType = "none"; mp.scrollLeft = mp.clientWidth; mp.style.scrollSnapType = "";
     setTimeout(function () { ignoreMScroll = false; }, 60);
   }
+  function renderChips() {
+    var c = $("sChips"), h = "";
+    for (var m = 1; m <= 12; m++) h += '<button role="tab" data-m="' + m + '" aria-label="' + MESES[m] + '"' + (m === sMonth ? ' class="sel" aria-selected="true"' : '') + '>' + MESES[m].slice(0, 3) + '</button>';
+    c.innerHTML = h;
+  }
   function renderSearch() {
     $("sNameTxt").textContent = MESES[sMonth];
+    renderChips();
     var months = sView === "months";
     $("sName").classList.toggle("open", months);
-    $("sMonthGrid").hidden = !months; $("monthPager").hidden = months;
+    $("sMonthGrid").hidden = !months; $("monthPager").hidden = months; $("sChips").hidden = months;
     $("sPrev").style.display = months ? "none" : ""; $("sNext").style.display = months ? "none" : "";
     if (months) { renderSearchMonths(); return; }
     fillMonthPager();
@@ -355,12 +384,13 @@
     var mp = $("monthPager"), w = mp.clientWidth; if (!w) return;
     var p = Math.round(mp.scrollLeft / w);
     $("sNameTxt").textContent = MESES[monthAt(p)]; // actualización en vivo del nombre del mes
+    Array.prototype.forEach.call($("sChips").children, function (b) { b.classList.toggle("sel", +b.dataset.m === monthAt(p)); });
     if (mScrollT) clearTimeout(mScrollT);
     mScrollT = setTimeout(function () {
       var pp = Math.round(mp.scrollLeft / w);
       if (pp === 1) return;
       sMonth = monthAt(pp);
-      fillMonthPager();
+      fillMonthPager(); renderChips();
     }, 110);
   }
   function slideMonth(dir) { var mp = $("monthPager"); mp.scrollTo({ left: mp.clientWidth * (1 + dir), behavior: "smooth" }); }
@@ -389,7 +419,7 @@
       + '<div class="work">Bienvenido Espíritu Santo</div>'
       + '<div class="daytitle"><div class="daynav">'
         + '<button class="daynav-btn nav-prev"' + (hasPrev ? '' : ' disabled') + ' aria-label="Día anterior">' + SVG_PREV + '</button>'
-        + '<div class="eyebrow">' + esc(e.fecha) + '</div>'
+        + '<button class="eyebrow eyebrow-btn open-months" aria-label="Elegir otro mes">' + esc(e.fecha) + '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></button>'
         + '<button class="daynav-btn nav-next"' + (hasNext ? '' : ' disabled') + ' aria-label="Día siguiente">' + SVG_NEXT + '</button>'
       + '</div><h1 class="title">' + esc(e.titulo) + '</h1></div>'
       + '<div class="verse"><p>“' + esc(e.versiculo) + '”</p>' + cita + '</div>'
@@ -398,6 +428,7 @@
       + '<div class="prayer"><div class="lbl">' + SVG_PRAY + 'Una oración para hoy</div><p>' + esc(e.oracion || "") + '</p></div>'
       + '<div class="share"><button class="sbtn wa" data-i="' + i + '">' + SVG_WA + 'Compartir por WhatsApp</button>'
         + '<button class="sbtn copy" data-i="' + i + '">' + SVG_COPY + '<span>Copiar texto</span></button></div>'
+      + '<button class="allbtn open-cal">' + SVG_CAL + 'Ver las meditaciones de todo el año</button>'
       + '<nav class="pager">'
         + '<button class="mbtn nav-prev"' + (hasPrev ? '' : ' disabled') + '><span class="d">‹ Anterior</span><span class="t">' + (hasPrev ? esc(DATA[i - 1].fecha) : "") + '</span></button>'
         + '<button class="mbtn next nav-next"' + (hasNext ? '' : ' disabled') + '><span class="d">Siguiente ›</span><span class="t">' + (hasNext ? esc(DATA[i + 1].fecha) : "") + '</span></button>'
@@ -408,8 +439,8 @@
   function sideEffects() {
     var e = DATA[idx]; if (!e) return;
     document.title = e.titulo + " · Bienvenido Espíritu Santo";
-    try { if (location.hash.replace(/^#/, "") !== e.key) history.replaceState(null, "", "#" + e.key); } catch (x) {}
-    store("bes-last", e.key);
+    // No se guarda el día en la dirección ni en el navegador: al volver a entrar, siempre abre el día de hoy.
+    try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (x) {}
   }
   function fillPager() {
     var p = $("daypager");
@@ -441,7 +472,8 @@
     $("sizeUp").onclick = function () { si++; applySize(); };
     $("sizeDown").onclick = function () { si--; applySize(); };
     $("themeBtn").onclick = toggleTheme;
-    $("searchBtn").onclick = openSearch; $("searchClose").onclick = closeSearch;
+    $("searchBtn").onclick = function () { openSearch(); };
+    $("sChips").addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; sMonth = +b.dataset.m; sView = "list"; renderSearch(); }); $("searchClose").onclick = closeSearch;
     $("search").onclick = function (ev) { if (ev.target === this) closeSearch(); };
     $("sPrev").onclick = function () { if (sView === "months") { sMonth = prevM(sMonth); renderSearch(); } else slideMonth(-1); };
     $("sNext").onclick = function () { if (sView === "months") { sMonth = nextM(sMonth); renderSearch(); } else slideMonth(1); };
@@ -458,6 +490,7 @@
       var lbl = b.querySelector("span");
       copyText(t).then(function () { lbl.textContent = "¡Copiado!"; setTimeout(function () { lbl.textContent = "Copiar texto"; }, 1800); });
     });
+    dp.addEventListener("click", function (ev) { if (ev.target.closest(".open-months")) openSearch("months"); else if (ev.target.closest(".open-cal")) openSearch(); });
     dp.addEventListener("click", function (ev) { var b = ev.target.closest(".nav-prev, .nav-next"); if (!b || b.disabled) return; slide(b.classList.contains("nav-next") ? 1 : -1); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSearch(); });
     var tb = $("todayBtn"), t = todayIndex();
@@ -476,9 +509,8 @@
     DATA = (j && j.entradas) || []; buildIndex();
     COUNT = DATA.length >= 365 ? "" : DATA.length ? ("Edición en preparación · " + DATA.length + " días disponibles") : "";
     wire();
-    var start = fromHash();
-    if (start == null) { var ls = load("bes-last"); if (ls && ls in byKey) start = byKey[ls]; }
-    if (start == null) start = todayIndex();
+    var start = fromHash();               // link compartido de un día concreto (#12-26)
+    if (start == null) start = todayIndex(); // si no, el día de hoy
     if (start == null) start = 0;
     idx = start; $("sk").hidden = true; $("daypager").hidden = false; fillPager(); sideEffects();
   }).catch(function () {
