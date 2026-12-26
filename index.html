@@ -508,6 +508,20 @@
     window.addEventListener("resize", function () { if (rt) clearTimeout(rt); rt = setTimeout(function () { fillPager(); if (!$("search").hidden && sView !== "months") fillMonthPager(); }, 150); });
   }
 
+  // Abrir la página con #no-contarme (o #toggle-goatcounter) activa/desactiva el conteo de visitas en ESTE navegador.
+  (function () {
+    var h = location.hash;
+    if (h !== "#no-contarme" && h !== "#toggle-goatcounter") return;
+    var off = load("skipgc") === "t";
+    if (off) { try { localStorage.removeItem("skipgc"); } catch (e) {} } else store("skipgc", "t");
+    var msg = off ? "Este navegador vuelve a contarse en las estadísticas." : "Listo: tus visitas desde este navegador ya no se cuentan.";
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    var d = document.createElement("div");
+    d.textContent = msg;
+    d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#1d7d6c;color:#fff;padding:.8rem 1.2rem;border-radius:12px;font:600 .95rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw;text-align:center";
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 6000);
+  })();
+
   var sz = load("bes-size"); if (sz !== null && !isNaN(+sz)) si = +sz;
   applyTheme(); applySize();
 
